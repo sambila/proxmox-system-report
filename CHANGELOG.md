@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
+## [2.1.0] - 2025-07-28
+
+### Hinzugefügt
+- Backup-Status: Auswertung der vzdump-Backup-Jobs
+- HTML-Export: report.css wird installiert und vom Script gefunden
+
 ## [2.0.0] - 2025-07-28
 
 ### Hinzugefügt

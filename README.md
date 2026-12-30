@@ -4,7 +4,7 @@
 [![Proxmox VE](https://img.shields.io/badge/Proxmox%20VE-8.x-orange)](https://www.proxmox.com/)
 [![Shell Script](https://img.shields.io/badge/Shell-Bash-green)](https://www.gnu.org/software/bash/)
 
-Ein umfassendes Bash-Script zur Erstellung detaillierter Systemreports für Proxmox VE Server.
+Ein umfassendes Bash-Script zur Erstellung detaillierter Markdown-Reports (optional HTML) für Proxmox VE Server. Das ältere `proxmox-report.sh` (Textausgabe) bleibt im Repository erhalten.
 
 ## 🚀 Features
 
@@ -30,10 +30,10 @@ Ein umfassendes Bash-Script zur Erstellung detaillierter Systemreports für Prox
 
 ```bash
 # Script herunterladen
-wget https://raw.githubusercontent.com/sambila/proxmox-system-report/main/proxmox-report.sh
+wget https://raw.githubusercontent.com/sambila/proxmox-system-report/main/proxmox-report-md.sh
 
 # Ausführbar machen
-chmod +x proxmox-report.sh
+chmod +x proxmox-report-md.sh
 ```
 
 ### Option 2: Git Clone
@@ -44,14 +44,14 @@ git clone https://github.com/sambila/proxmox-system-report.git
 cd proxmox-system-report
 
 # Script ausführbar machen
-chmod +x proxmox-report.sh
+chmod +x proxmox-report-md.sh
 ```
 
 ### Option 3: Installation im System
 
 ```bash
 # Script nach /usr/local/bin kopieren
-sudo cp proxmox-report.sh /usr/local/bin/proxmox-report
+sudo cp proxmox-report-md.sh /usr/local/bin/proxmox-report
 sudo chmod +x /usr/local/bin/proxmox-report
 ```
 
@@ -61,7 +61,7 @@ sudo chmod +x /usr/local/bin/proxmox-report
 
 ```bash
 # Im aktuellen Verzeichnis
-./proxmox-report.sh
+./proxmox-report-md.sh
 
 # Oder wenn systemweit installiert
 proxmox-report

@@ -442,6 +442,8 @@ echo -e "Dateigröße: $(du -h $REPORT_FILE | cut -f1)"
 # Optional: Konvertierung zu HTML
 if command -v pandoc >/dev/null 2>&1; then
   HTML_FILE="${REPORT_FILE%.md}.html"
-  pandoc -f markdown -t html --css=report.css "$REPORT_FILE" -o "$HTML_FILE" 2>/dev/null && \
+  CSS_FILE="report.css"
+  [ -f "$CSS_FILE" ] || CSS_FILE="/usr/local/share/proxmox-report/report.css"
+  pandoc -f markdown -t html --css="$CSS_FILE" "$REPORT_FILE" -o "$HTML_FILE" 2>/dev/null && \
   echo -e "${GREEN}✓${NC} HTML-Version erstellt: ${BLUE}$HTML_FILE${NC}"
 fi
