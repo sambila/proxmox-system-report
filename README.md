@@ -1,89 +1,63 @@
 # Proxmox System Report Generator
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Proxmox VE](https://img.shields.io/badge/Proxmox%20VE-8.x-orange)](https://www.proxmox.com/)
-[![Shell Script](https://img.shields.io/badge/Shell-Bash-green)](https://www.gnu.org/software/bash/)
+Bash-Skript, das einen Systembericht für einen Proxmox-VE-Host erzeugt: Host und OS, Netzwerk, Cluster, VMs und Container, Storage, Hardware, Dienste und Backup-Jobs. Ausgabe ist Markdown, mit installiertem `pandoc` zusätzlich HTML.
 
-Ein umfassendes Bash-Script zur Erstellung detaillierter Markdown-Reports (optional HTML) für Proxmox VE Server. Das ältere `proxmox-report.sh` (Textausgabe) bleibt im Repository erhalten.
+Das ältere `proxmox-report.sh` mit reiner Textausgabe liegt weiterhin im Repository.
 
-## 🚀 Features
-
-- **Systeminformationen**: Hostname, OS-Version, Kernel, Uptime
-- **Netzwerk**: Interfaces, IP-Adressen, Routing, offene Ports
-- **Proxmox-Details**: Node-Informationen, Cluster-Status
-- **Virtuelle Maschinen**: Auflistung aller VMs mit Konfiguration
-- **Container**: Auflistung aller LXC Container mit Details
-- **Storage**: Übersicht aller Storage-Pools (ZFS, LVM, etc.)
-- **Hardware**: CPU, RAM, Festplatten
-- **Services**: Status wichtiger Proxmox-Dienste
-- **Systemauslastung**: CPU, RAM, Load Average
-
-## 📋 Voraussetzungen
+## Voraussetzungen
 
 - Proxmox VE 7.x oder 8.x
-- Root-Zugriff auf dem Proxmox Host
-- Bash Shell
+- Root-Zugriff auf dem Host
+- Bash
+- `pandoc` optional für HTML
+- `bc` für Prozentwerte im Markdown-Report
 
-## 🔧 Installation
+## Installation
 
-### Option 1: Direkter Download
+Direkt herunterladen:
 
 ```bash
-# Script herunterladen
 wget https://raw.githubusercontent.com/sambila/proxmox-system-report/main/proxmox-report-md.sh
-
-# Ausführbar machen
 chmod +x proxmox-report-md.sh
 ```
 
-### Option 2: Git Clone
+Oder klonen:
 
 ```bash
-# Repository klonen
 git clone https://github.com/sambila/proxmox-system-report.git
 cd proxmox-system-report
-
-# Script ausführbar machen
 chmod +x proxmox-report-md.sh
 ```
 
-### Option 3: Installation im System
+Oder systemweit installieren:
 
 ```bash
-# Script nach /usr/local/bin kopieren
-sudo cp proxmox-report-md.sh /usr/local/bin/proxmox-report
-sudo chmod +x /usr/local/bin/proxmox-report
+git clone https://github.com/sambila/proxmox-system-report.git
+cd proxmox-system-report
+sudo ./install.sh
 ```
 
-## 📖 Verwendung
+`install.sh` legt das Skript unter `/usr/local/bin/proxmox-report` ab und kopiert `report.css` nach `/usr/local/share/proxmox-report/`.
 
-### Einfache Ausführung
+## Verwendung
 
 ```bash
-# Im aktuellen Verzeichnis
 ./proxmox-report-md.sh
-
-# Oder wenn systemweit installiert
+# oder systemweit
 proxmox-report
 ```
 
-### Automatisierte Reports (Cron)
+Der Report landet als `proxmox_report_<hostname>_<datum>.md` im aktuellen Verzeichnis.
 
-```bash
-# Crontab bearbeiten
-crontab -e
+Cron, täglich um 2 Uhr:
 
-# Täglicher Report um 2 Uhr nachts
+```cron
 0 2 * * * /usr/local/bin/proxmox-report > /dev/null 2>&1
-
-# Wöchentlicher Report jeden Montag
-0 3 * * 1 /usr/local/bin/proxmox-report > /dev/null 2>&1
 ```
 
-### Report an anderen Ort speichern
+Eigener Ablageort über einen kleinen Wrapper:
 
 ```bash
-# Script modifizieren oder wrapper erstellen
 #!/bin/bash
 REPORT_DIR="/var/log/proxmox-reports"
 mkdir -p "$REPORT_DIR"
@@ -91,108 +65,38 @@ cd "$REPORT_DIR"
 /usr/local/bin/proxmox-report
 ```
 
-## 📄 Report-Inhalt
+## Inhalt des Reports
 
-Der generierte Report enthält folgende Abschnitte:
+- Hostname, FQDN, OS, Kernel, Uptime
+- Netzwerk: Interfaces, IP-Adressen, Routing, offene Ports
+- Proxmox: Version, Cluster-Status, Node-Konfiguration
+- VMs (QEMU/KVM) und Container (LXC), inklusive Netzwerk
+- Storage-Pools, ZFS-Pools, LVM-Volumes
+- CPU, RAM, Festplatten, Load
+- Status der Proxmox-Dienste
+- Backup-Jobs aus `/etc/pve/vzdump.cron`
 
-1. **Hostname und Systeminformationen**
-   - Hostname und FQDN
-   - Betriebssystem-Details
-   - Kernel-Version
-   - System-Uptime
+Ein Beispiel steht in [examples/sample-output.md](examples/sample-output.md).
 
-2. **Netzwerkkonfiguration**
-   - Alle Netzwerkschnittstellen
-   - IP-Adressen
-   - Routing-Tabelle
-   - Offene Ports und Dienste
+## Anpassen
 
-3. **Proxmox-Informationen**
-   - Installierte Proxmox-Pakete
-   - Cluster-Status
-   - Node-Konfiguration
-
-4. **Virtuelle Umgebungen**
-   - Liste aller VMs (QEMU/KVM)
-   - Liste aller Container (LXC)
-   - Netzwerkkonfiguration pro VM/CT
-
-5. **Storage**
-   - Storage-Pool-Übersicht
-   - ZFS Pools
-   - LVM Volumes
-
-6. **Zusätzliche Informationen**
-   - CPU-Details
-   - Speicherauslastung
-   - Festplattenübersicht
-   - Systemlast
-   - Service-Status
-
-## 🔍 Beispiel-Output
-
-```
-==== Hostname und Systeminformationen ====
-
-Hostname: pve-node01
-FQDN: pve-node01.example.com
-Betriebssystem:
-PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
-NAME="Debian GNU/Linux"
-VERSION="12 (bookworm)"
-ID=debian
-Kernel: 6.8.12-12-pve
-Uptime: up 15 days, 3 hours, 42 minutes
-
-==== Virtuelle Maschinen (QEMU/KVM) ====
-
-      VMID NAME                 STATUS     MEM(MB)    BOOTDISK(GB) PID
-       100 webserver            running    4096              50.00 12345
-       101 database             running    8192             100.00 12346
-```
-
-## 🛠️ Anpassungen
-
-Das Script kann einfach angepasst werden:
-
-### Report-Dateiname ändern
+Der Dateiname wird am Anfang des Skripts gesetzt:
 
 ```bash
-# In Zeile 7 des Scripts
-REPORT_FILE="custom_report_$(date +%Y%m%d).txt"
+REPORT_FILE="proxmox_report_$(hostname)_$(date +%Y%m%d_%H%M%S).md"
 ```
 
-### Zusätzliche Informationen hinzufügen
+Neue Abschnitte lassen sich mit den vorhandenen Hilfsfunktionen ergänzen:
 
 ```bash
-# Neue Sektion hinzufügen
-print_section "Backup-Status"
+print_header "Backup-Status"
 vzdump list >> "$REPORT_FILE"
 ```
 
-## 🤝 Beitragen
+## Lizenz
 
-Contributions sind willkommen! Bitte:
+MIT, siehe [LICENSE](LICENSE).
 
-1. Fork das Repository
-2. Erstelle einen Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Committe deine Änderungen (`git commit -m 'Add some AmazingFeature'`)
-4. Push zum Branch (`git push origin feature/AmazingFeature`)
-5. Öffne einen Pull Request
+## Haftung
 
-## 📝 Lizenz
-
-Dieses Projekt ist unter der MIT Lizenz lizenziert - siehe [LICENSE](LICENSE) Datei für Details.
-
-## 🙏 Danksagung
-
-- Proxmox Team für die großartige Virtualisierungsplattform
-- Community für Feedback und Verbesserungsvorschläge
-
-## 📮 Kontakt
-
-- GitHub: [@sambila](https://github.com/sambila)
-
-## ⚠️ Haftungsausschluss
-
-Dieses Script wird "as is" ohne jegliche Garantie bereitgestellt. Verwenden Sie es auf eigene Gefahr.
+Das Skript wird ohne Gewähr bereitgestellt. Es liest Systemdaten und schreibt nur die Reportdatei.
